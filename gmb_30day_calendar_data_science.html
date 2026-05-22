@@ -1,0 +1,165 @@
+
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; }
+.wrap { padding: 1rem 0; }
+.filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1.25rem; }
+.filter-btn { font-size: 12px; padding: 5px 14px; border-radius: 20px; border: 0.5px solid var(--color-border-secondary); background: transparent; cursor: pointer; color: var(--color-text-secondary); }
+.filter-btn.active { background: var(--color-background-secondary); color: var(--color-text-primary); border-color: var(--color-border-primary); font-weight: 500; }
+.cal { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+.day-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 12px 14px; cursor: pointer; transition: border-color 0.15s; }
+.day-card:hover { border-color: var(--color-border-secondary); }
+.day-card.hidden { display: none; }
+.day-num { font-size: 11px; color: var(--color-text-tertiary); margin: 0 0 4px; }
+.day-type { display: inline-block; font-size: 10px; font-weight: 500; padding: 2px 8px; border-radius: 10px; margin-bottom: 6px; }
+.type-course    { background: #EEEDFE; color: #3C3489; }
+.type-story     { background: #E1F5EE; color: #085041; }
+.type-batch     { background: #FAEEDA; color: #633806; }
+.type-offer     { background: #FAECE7; color: #712B13; }
+.type-tip       { background: #E6F1FB; color: #0C447C; }
+.type-placement { background: #EAF3DE; color: #27500A; }
+.type-faq       { background: #FBEAF0; color: #72243E; }
+.type-trend     { background: #F1EFE8; color: #444441; }
+.day-title { font-size: 13px; font-weight: 500; color: var(--color-text-primary); margin: 0 0 4px; line-height: 1.4; }
+.day-kw { font-size: 11px; color: var(--color-text-tertiary); margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.modal-bg { display: none; min-height: 500px; background: rgba(0,0,0,0.35); border-radius: var(--border-radius-lg); align-items: flex-start; justify-content: center; padding: 20px; margin-top: 1rem; }
+.modal-bg.open { display: flex; }
+.modal { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1.25rem; width: 100%; max-width: 540px; }
+.modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.modal-title { font-size: 15px; font-weight: 500; color: var(--color-text-primary); margin: 0; }
+.close-btn { background: none; border: none; font-size: 18px; cursor: pointer; color: var(--color-text-secondary); padding: 0; line-height: 1; }
+.post-body { font-size: 13px; color: var(--color-text-primary); line-height: 1.7; background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 12px 14px; margin: 0 0 12px; white-space: pre-wrap; }
+.meta-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.meta-tag { font-size: 11px; background: var(--color-background-secondary); border-radius: 4px; padding: 3px 8px; color: var(--color-text-secondary); }
+.action-row { display: flex; gap: 8px; }
+.copy-btn2, .expand-btn { font-size: 12px; padding: 6px 14px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-secondary); background: transparent; cursor: pointer; color: var(--color-text-secondary); }
+.copy-btn2:hover, .expand-btn:hover { background: var(--color-background-secondary); }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 1.25rem; }
+.stat { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 10px 12px; }
+.stat-label { font-size: 11px; color: var(--color-text-secondary); margin: 0 0 2px; }
+.stat-val { font-size: 20px; font-weight: 500; color: var(--color-text-primary); margin: 0; }
+</style>
+
+<div class="wrap">
+<h2 class="sr-only">30-day GMB content calendar for a data science training institute</h2>
+
+<div class="stats">
+  <div class="stat"><p class="stat-label">Total posts</p><p class="stat-val">30</p></div>
+  <div class="stat"><p class="stat-label">Post types</p><p class="stat-val">8</p></div>
+  <div class="stat"><p class="stat-label">Rest days</p><p class="stat-val">4</p></div>
+  <div class="stat"><p class="stat-label">SEO keywords</p><p class="stat-val">30+</p></div>
+</div>
+
+<div class="filters">
+  <button class="filter-btn active" onclick="filter('all',this)">All posts</button>
+  <button class="filter-btn" onclick="filter('course',this)">Course</button>
+  <button class="filter-btn" onclick="filter('story',this)">Success story</button>
+  <button class="filter-btn" onclick="filter('batch',this)">New batch</button>
+  <button class="filter-btn" onclick="filter('offer',this)">Offer/Demo</button>
+  <button class="filter-btn" onclick="filter('tip',this)">Tip</button>
+  <button class="filter-btn" onclick="filter('placement',this)">Placement</button>
+  <button class="filter-btn" onclick="filter('faq',this)">FAQ</button>
+  <button class="filter-btn" onclick="filter('trend',this)">Trend</button>
+</div>
+
+<div class="cal" id="cal"></div>
+
+<div class="modal-bg" id="modal-bg">
+  <div class="modal">
+    <div class="modal-header">
+      <p class="modal-title" id="m-title"></p>
+      <button class="close-btn" onclick="closeModal()">&#x2715;</button>
+    </div>
+    <div class="meta-row" id="m-meta"></div>
+    <div class="post-body" id="m-body"></div>
+    <div class="action-row">
+      <button class="copy-btn2" onclick="copyPost()"><i class="ti ti-copy" aria-hidden="true"></i> Copy post</button>
+      <button class="expand-btn" onclick="expandPost()">Write longer version ↗</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+const posts = [
+  { day:1, type:"course", title:"Course overview post", kw:"data science course Hyderabad", body:"🎓 Looking for the best Data Science course in Hyderabad?\n\nAt [Your Institute], we offer a comprehensive Data Science & Machine Learning program covering:\n✅ Python & Pandas\n✅ Machine Learning & AI\n✅ Power BI & Tableau\n✅ SQL & Database Management\n✅ Real-world projects\n\nWeekend & weekday batches | EMI available | 100% placement support\n\n📍 [Address, Kukatpally, Hyderabad]\n📞 Call/WhatsApp: [Number]\n🌐 [Website]" },
+  { day:2, type:"tip", title:"Python tip of the week", kw:"Python tips data science Hyderabad", body:"💡 Python Tip of the Week!\n\nWant to find missing values in your dataset instantly?\n\n👉 df.isnull().sum()\n\nThis one line shows you exactly how many null values exist in each column — a must-know trick for any Data Scientist!\n\nWe teach 100+ such power tricks in our Data Science program in Hyderabad.\n\n📞 Call [Number] to know more about our next batch!" },
+  { day:3, type:"story", title:"Student success story #1", kw:"data science placement Hyderabad", body:"⭐ Student Spotlight!\n\nMeet Priya — a commerce graduate from Hyderabad with zero coding background.\n\nAfter completing our 3-month Data Science program, she's now working as a Data Analyst at a leading MNC with a ₹6 LPA package!\n\n'I never thought I could switch to tech — [Institute] made it possible.' — Priya\n\nYour transformation starts here. 🚀\n📞 Call [Number] | 📍 Kukatpally, Hyderabad" },
+  { day:4, type:"batch", title:"New batch announcement", kw:"new data science batch June Hyderabad", body:"🚀 New Batch Alert!\n\nOur next Data Science & Machine Learning batch starts [Date]!\n\n⏰ Timings: Morning / Evening / Weekend slots available\n📍 Location: [Address], Hyderabad\n🎯 Duration: 3 months\n💼 Placement support: YES\n\nOnly 20 seats available — first come, first served!\n\nCall or WhatsApp [Number] to book your seat today. Don't miss this batch!" },
+  { day:5, type:"offer", title:"Free demo class invite", kw:"free data science demo Hyderabad", body:"🆓 FREE Demo Class — This Saturday!\n\nNot sure if Data Science is the right career for you?\n\nJoin our FREE 2-hour demo class and experience:\n✅ Our teaching methodology\n✅ Course curriculum walkthrough\n✅ Career scope & salary insights\n✅ Live Q&A with trainers\n\nNo cost. No obligation. Just clarity!\n\n📅 Date: This Saturday | ⏰ 10 AM\n📍 [Address], Kukatpally\n📞 Register: [Number]" },
+  { day:6, type:"placement", title:"Hiring partners showcase", kw:"data science job placement Hyderabad", body:"🏢 Our Students Work At Top Companies!\n\nStudents from [Institute] are placed in:\n✅ Amazon\n✅ Infosys\n✅ TCS\n✅ Deloitte\n✅ Capgemini\n✅ 50+ partner companies\n\nOur placement support includes:\n📄 Resume building\n🎤 Mock interviews\n🤝 Direct recruiter connections\n\nYour dream Data Science job is just 3 months away!\n📞 Call [Number] | 📍 Hyderabad" },
+  { day:7, type:"trend", title:"Data science career stats", kw:"data science jobs India 2025", body:"📊 Did You Know?\n\nData Science is the #1 fastest-growing career in India!\n\n📈 1.1 lakh+ open data science jobs right now\n💰 Average salary: ₹8–15 LPA\n🚀 Demand growing 35% year-on-year\n\nCompanies are desperately looking for skilled data professionals — and there aren't enough to fill the roles!\n\nIs your skill set ready? Our 3-month program at [Institute] in Hyderabad gets you job-ready.\n📞 [Number]" },
+  { day:8, type:"faq", title:"FAQ: Do I need coding experience?", kw:"data science for beginners Hyderabad", body:"❓ Most Common Question We Get:\n\n'Do I need prior coding experience to learn Data Science?'\n\n🎯 Answer: ABSOLUTELY NOT!\n\nOur curriculum is designed to take you from zero to job-ready:\n📌 Week 1–2: Python basics from scratch\n📌 Week 3–4: Data handling with Pandas\n📌 Month 2: Machine Learning concepts\n📌 Month 3: Projects & interview prep\n\nAll you need: a laptop + willingness to learn!\n\n💬 Have more questions? Drop them in comments or call [Number]" },
+  { day:9, type:"course", title:"Power BI course highlight", kw:"Power BI training Hyderabad", body:"📊 Master Power BI in Just 4 Weeks!\n\nPower BI is the #1 skill demanded by IT companies right now.\n\nOur Power BI module covers:\n✅ Data import & transformation\n✅ DAX formulas\n✅ Interactive dashboards\n✅ Real business datasets\n✅ Interview-ready projects\n\nAvailable as a standalone course or as part of our full Data Science program.\n\n📍 [Institute], Kukatpally, Hyderabad\n📞 Call [Number] | Weekend batch available" },
+  { day:10, type:"tip", title:"SQL tip: most asked interview query", kw:"SQL training Hyderabad data science", body:"💡 SQL Tip — Most Asked in Interviews!\n\nFind the 2nd highest salary from an employee table:\n\n👉 SELECT MAX(salary) FROM employees WHERE salary < (SELECT MAX(salary) FROM employees);\n\nInterviewers LOVE this question. If you can't solve it, your interview ends here.\n\nWe cover 50+ such SQL interview questions in our Data Science course in Hyderabad.\n📞 [Number] | 📍 Kukatpally" },
+  { day:11, type:"story", title:"Career switch success: IT to Data Science", kw:"data science career switch Hyderabad", body:"🔄 Career Switch Done Right!\n\nRajesh was a software tester with 4 years of experience — stuck in the same role, same salary.\n\nHe joined our Data Science program, worked on 3 live projects, and cracked an interview at a top analytics firm.\n\n💰 Salary jump: ₹4.5 LPA → ₹9.5 LPA\n\n'The live projects gave me real confidence in interviews.' — Rajesh\n\nReady for your switch? Let's talk.\n📞 [Number] | 📍 [Institute], Hyderabad" },
+  { day:12, type:"offer", title:"Limited time fee discount", kw:"affordable data science course Hyderabad", body:"🎉 Special Enrollment Offer — This Week Only!\n\nGet flat ₹5,000 off on our Data Science & ML program!\n\n✅ Full curriculum: Python, ML, Power BI, SQL\n✅ Live projects included\n✅ Placement support\n✅ EMI options available\n✅ Certificate on completion\n\nOffer valid till [Date] — don't wait!\n\n📞 Call/WhatsApp [Number] to claim your discount\n📍 [Institute], Kukatpally, Hyderabad\n🌐 [Website]" },
+  { day:13, type:"placement", title:"Salary stats of our alumni", kw:"data science salary Hyderabad alumni", body:"💰 What Our Alumni Earn!\n\nAverage package after completing our Data Science program:\n\n🟢 Freshers: ₹4.5 – ₹6 LPA\n🔵 Career switchers: ₹7 – ₹10 LPA\n🟡 Experienced professionals: ₹12 – ₹18 LPA\n\nTop placement: ₹22 LPA at a US-based analytics firm!\n\n📈 100+ students placed in the last 12 months\n\nYour package depends on your effort — we handle everything else.\n📞 [Number] | 📍 Hyderabad" },
+  { day:14, type:"faq", title:"FAQ: How long does it take?", kw:"data science course duration Hyderabad", body:"❓ 'How long does it take to become a Data Scientist?'\n\nAt [Institute], our program structure:\n\n📅 3 months — Full Data Science program\n📅 4 weeks — Power BI standalone\n📅 6 weeks — Python + ML fast track\n\nAfter course: 2–4 weeks of mock interviews & placement prep\n\nTotal time from enrollment to your first job offer: ~4 months for most students!\n\nWant a custom learning path? Let's chat.\n📞 [Number] | 📍 Kukatpally, Hyderabad" },
+  { day:15, type:"trend", title:"AI & ML industry boom", kw:"AI ML career opportunities India 2025", body:"🤖 AI & Machine Learning Jobs Are Exploding!\n\nThe AI market in India is expected to grow to $7.8 billion by 2025.\n\n🔥 Hot AI/ML roles in demand:\n✅ ML Engineer\n✅ Data Scientist\n✅ AI Product Manager\n✅ NLP Engineer\n✅ Computer Vision Engineer\n\nCompanies hiring: Google, Microsoft, Flipkart, Zomato, Swiggy & 1000+ startups.\n\nStart your AI journey at [Institute], Hyderabad.\n📞 [Number] | Limited seats in next batch!" },
+  { day:16, type:"course", title:"Machine learning module highlight", kw:"machine learning course Hyderabad", body:"🤖 Machine Learning Module — What You'll Build!\n\nIn our ML module, students build:\n📌 House price prediction model\n📌 Customer churn analysis\n📌 Sentiment analysis on Twitter data\n📌 Recommendation system (like Netflix!)\n\nAll projects use real datasets from Kaggle & industry partners.\n\nProjects = Confidence in interviews!\n\nEnroll in our Data Science program in Hyderabad.\n📞 [Number] | 📍 Kukatpally | Weekend batch available" },
+  { day:17, type:"tip", title:"Data visualization tip", kw:"data visualization training Hyderabad", body:"💡 Visualization Tip!\n\nA bad chart can ruin a great analysis. Here's a simple rule:\n\n📌 Use bar charts for comparisons\n📌 Use line charts for trends over time\n📌 Use scatter plots for relationships\n📌 Use pie charts ONLY for 2–3 categories\n\nVisualization is 40% of a Data Scientist's job — we dedicate an entire module to it in our course!\n\n📊 Learn Power BI, Matplotlib & Seaborn at [Institute], Hyderabad.\n📞 [Number]" },
+  { day:18, type:"story", title:"Fresher success story", kw:"data science fresher job Hyderabad", body:"🎓 Fresh Graduate → Data Analyst in 90 Days!\n\nAnjali graduated with a B.Com degree and had no idea what Data Science was.\n\nShe joined our program, stayed consistent, completed all projects — and got placed as a Data Analyst at a Hyderabad-based startup before completing the course!\n\n'The projects made my resume stand out from hundreds of applicants.' — Anjali\n\nYour story could be next.\n📞 [Number] | 📍 [Institute], Hyderabad" },
+  { day:19, type:"batch", title:"Weekend batch highlight", kw:"weekend data science course Hyderabad", body:"📅 Perfect for Working Professionals!\n\nOur Weekend Data Science Batch is designed for:\n✅ IT professionals wanting to upskill\n✅ MBA graduates exploring analytics\n✅ Anyone working Mon–Fri who can't attend weekdays\n\n🗓 Schedule: Sat & Sun | 9 AM – 1 PM\n📍 [Address], Kukatpally, Hyderabad\n⏳ Duration: 4 months\n💼 Placement support included\n\nNo need to quit your job to upskill!\n📞 Enroll now: [Number]" },
+  { day:20, type:"faq", title:"FAQ: Online or offline?", kw:"data science online offline course Hyderabad", body:"❓ 'Do you offer online or offline classes?'\n\n✅ BOTH!\n\n🏫 Offline: [Address], Kukatpally, Hyderabad\nBest for: hands-on lab sessions, group projects, networking\n\n💻 Online: Live classes via Zoom/Google Meet\nBest for: out-of-city students, working professionals\n\n🎥 All sessions recorded — never miss a class!\n📚 LMS access for 1 year after course completion\n\nChoose what works for you — quality remains the same.\n📞 [Number] | 🌐 [Website]" },
+  { day:21, type:"offer", title:"Referral program post", kw:"data science referral offer Hyderabad", body:"🤝 Refer a Friend — Both of You Win!\n\nKnow someone who wants to learn Data Science?\n\nRefer them to [Institute] and get:\n🎁 ₹2,000 cashback for you\n🎁 ₹2,000 discount for your friend\n\nNo limit on referrals — refer 5 friends, save ₹10,000!\n\nIt's that simple. Call [Number] or WhatsApp us to get your referral link.\n\n📍 [Institute], Kukatpally, Hyderabad\n🌐 [Website]" },
+  { day:22, type:"trend", title:"Why companies love data professionals", kw:"why companies hire data scientists", body:"🏢 Why Every Company Now Needs a Data Scientist\n\nBusiness decisions used to be based on gut feeling.\nNow they're based on DATA.\n\n📌 E-commerce: predicting what you'll buy next\n📌 Healthcare: detecting diseases early\n📌 Banking: catching fraud in real-time\n📌 HR: predicting employee attrition\n\nEvery industry. Every sector. The demand is EVERYWHERE.\n\nGet trained at [Institute], Hyderabad — and go where the jobs are.\n📞 [Number]" },
+  { day:23, type:"tip", title:"Kaggle tip for beginners", kw:"Kaggle data science projects Hyderabad", body:"💡 Kaggle Tip for Beginners!\n\nKaggle is the world's largest data science community with free datasets & competitions.\n\nHere's how to start:\n1️⃣ Create a free account at kaggle.com\n2️⃣ Download the Titanic dataset\n3️⃣ Build your first survival prediction model\n4️⃣ Submit & see your score on the leaderboard!\n\nWe guide all our students through their first 3 Kaggle projects.\n\n📞 Join our Data Science batch in Hyderabad: [Number]" },
+  { day:24, type:"placement", title:"Mock interview prep post", kw:"data science mock interview Hyderabad", body:"🎤 Interview Prep — Our Secret Weapon!\n\nMost institutes teach theory. We prepare you for INTERVIEWS.\n\nOur placement prep includes:\n✅ 5 mock interviews with industry experts\n✅ Resume review & LinkedIn optimization\n✅ 200+ commonly asked interview questions\n✅ Live problem-solving sessions\n✅ Salary negotiation tips\n\nStudents who complete our mock interviews have a 3x higher placement rate!\n\n📍 [Institute], Hyderabad | 📞 [Number]" },
+  { day:25, type:"course", title:"Full course curriculum post", kw:"data science full course curriculum Hyderabad", body:"📚 What's Inside Our Data Science Program?\n\nModule 1: Python Programming (4 weeks)\nModule 2: Statistics & Mathematics for DS (2 weeks)\nModule 3: Data Wrangling with Pandas (2 weeks)\nModule 4: Machine Learning (4 weeks)\nModule 5: Power BI & Visualization (2 weeks)\nModule 6: SQL & Database (1 week)\nModule 7: Projects & Interview Prep (3 weeks)\n\n🏆 Certification upon completion\n💼 100% placement assistance\n\nFull program: ₹[Price] | EMI available\n📞 [Number] | 📍 Kukatpally, Hyderabad" },
+  { day:26, type:"faq", title:"FAQ: Is certificate valid?", kw:"data science certificate value Hyderabad", body:"❓ 'Is your certificate recognized by companies?'\n\n✅ YES — and here's why recruiters trust it:\n\n📌 Our certificate includes your project portfolio\n📌 Skills are verified by industry experts\n📌 Alumni work at Amazon, TCS, Infosys & 50+ companies\n📌 LinkedIn-shareable format\n\n🔑 Pro tip: A certificate alone doesn't get you hired — your PROJECTS do. That's why we include 5+ real projects in the curriculum.\n\nGet certified with confidence.\n📞 [Number] | 📍 [Institute], Hyderabad" },
+  { day:27, type:"story", title:"Working professional upskill story", kw:"data science upskill working professional Hyderabad", body:"⬆️ Upskilled While Working Full-Time!\n\nKiran was a bank employee in Hyderabad — stable job, but limited growth.\n\nHe joined our weekend batch, attended every Saturday & Sunday for 4 months, built 4 projects.\n\nResult? Promoted to Analytics Manager within 6 months of course completion — at his own company!\n\n'I didn't need to change jobs — I just needed the right skills.' — Kiran\n\nUpskill without quitting your job. Our weekend batch is open.\n📞 [Number]" },
+  { day:28, type:"offer", title:"Last call batch enrollment", kw:"data science enrollment last call Hyderabad", body:"⏳ LAST CALL — Batch Starts in 3 Days!\n\nOur new Data Science batch kicks off on [Date] — only 4 seats remaining!\n\nDon't miss this batch if you:\n🔹 Want to enter tech with no coding background\n🔹 Are a working professional ready to upskill\n🔹 Have been thinking about this for months\n\nStop thinking. Start learning.\n\n📞 Call/WhatsApp [Number] RIGHT NOW\n📍 [Institute], Kukatpally, Hyderabad\n\nSee you in class! 🎓" },
+  { day:29, type:"trend", title:"Top tools every data scientist must know", kw:"data science tools skills 2025 Hyderabad", body:"🛠 Top Tools Every Data Scientist Must Know in 2025!\n\n🐍 Python — the language of data\n🐼 Pandas — data manipulation powerhouse\n📊 Power BI / Tableau — visualization kings\n🤖 Scikit-learn — ML made easy\n🗃 SQL — every company needs it\n☁️ AWS / Azure basics — cloud is the future\n\nWe cover ALL of these in our program at [Institute], Hyderabad.\n\nEnroll now and stay ahead of the curve!\n📞 [Number] | Weekend batches available" },
+  { day:30, type:"course", title:"Month-end: why now is the time", kw:"best time to learn data science Hyderabad", body:"📅 Why There's No Better Time Than Right Now!\n\n⏰ The longer you wait, the more roles get filled by people who already started.\n\n🔑 Here's what 30 days of our program gets you:\n✅ Python fundamentals — done\n✅ Your first data analysis project — done\n✅ Confidence to call yourself a data professional — done\n\nStart your Data Science journey today at [Institute], Hyderabad.\n\n📞 Call/WhatsApp [Number]\n📍 [Address], Kukatpally, Hyderabad\n🌐 [Website]\n\nYour future self will thank you. 🙏" },
+];
+
+const typeLabels = { course:"Course", story:"Success story", batch:"New batch", offer:"Offer/Demo", tip:"Tip", placement:"Placement", faq:"FAQ", trend:"Trend" };
+let currentPost = null;
+
+function renderCal(typeFilter) {
+  const cal = document.getElementById('cal');
+  cal.innerHTML = '';
+  posts.forEach(p => {
+    const card = document.createElement('div');
+    card.className = 'day-card' + (typeFilter !== 'all' && p.type !== typeFilter ? ' hidden' : '');
+    card.innerHTML = `<p class="day-num">Day ${p.day}</p><span class="day-type type-${p.type}">${typeLabels[p.type]}</span><p class="day-title">${p.title}</p><p class="day-kw">${p.kw}</p>`;
+    card.onclick = () => openModal(p);
+    cal.appendChild(card);
+  });
+}
+
+function filter(type, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderCal(type);
+}
+
+function openModal(p) {
+  currentPost = p;
+  document.getElementById('m-title').textContent = 'Day ' + p.day + ' — ' + p.title;
+  document.getElementById('m-meta').innerHTML = `<span class="meta-tag type-${p.type}">${typeLabels[p.type]}</span><span class="meta-tag">🔑 ${p.kw}</span>`;
+  document.getElementById('m-body').textContent = p.body;
+  document.getElementById('modal-bg').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modal-bg').classList.remove('open');
+}
+
+function copyPost() {
+  if (!currentPost) return;
+  navigator.clipboard.writeText(currentPost.body).then(() => {
+    const btn = document.querySelector('.copy-btn2');
+    btn.textContent = '✓ Copied!';
+    setTimeout(() => { btn.innerHTML = '<i class="ti ti-copy" aria-hidden="true"></i> Copy post'; }, 1800);
+  });
+}
+
+function expandPost() {
+  if (!currentPost) return;
+  sendPrompt('Write a longer, more detailed version of GMB Day ' + currentPost.day + ' post: "' + currentPost.title + '" for a data science training institute in Hyderabad. Include a strong CTA.');
+}
+
+renderCal('all');
+</script>
